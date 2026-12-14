@@ -1,5 +1,9 @@
 # 顺手翻译 · Shunshou Translate
 
+<p align="center">
+  <img src="icons/logo-master.png" width="96" alt="顺手翻译" />
+</p>
+
 **简体中文** | [English](README.en.md)
 
 在任意网页的输入框里写完中文，**连敲三次空格**，内容立刻变成目标语言并原地替换。
@@ -33,6 +37,8 @@ Chrome：chrome://extensions    Edge：edge://extensions
 | ![亮色](docs/screenshots/1-options-light.png) | ![暗色](docs/screenshots/2-options-dark.png) |
 
 </details>
+
+![品牌标识](docs/screenshots/3-brand.png)
 
 ---
 

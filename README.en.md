@@ -1,5 +1,9 @@
 # Shunshou Translate · 顺手翻译
 
+<p align="center">
+  <img src="icons/logo-master.png" width="96" alt="Shunshou Translate" />
+</p>
+
 [简体中文](README.md) | **English**
 
 **Type Chinese in any text box on any website, hit the spacebar three times, and the text is replaced in place with your target language.**

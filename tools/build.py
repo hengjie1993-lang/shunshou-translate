@@ -22,7 +22,8 @@ INCLUDE_FILES = ["manifest.json", "background.js"]
 
 # 即便在运行时目录里也要排除的东西
 EXCLUDE_SUFFIX = (".map", ".md", ".log", ".dev-keys.json")
-EXCLUDE_NAMES = {".DS_Store", "Thumbs.db", ".dev-keys.json"}
+# logo-master.png 是图标的生成源文件（重新生成四档尺寸用），不是运行时资源，不进发布包
+EXCLUDE_NAMES = {".DS_Store", "Thumbs.db", ".dev-keys.json", "logo-master.png"}
 
 
 def iter_runtime_files():
