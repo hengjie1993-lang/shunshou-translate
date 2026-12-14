@@ -17,6 +17,10 @@ const els = {
   speedText: document.getElementById('speedText'),
   pageCheck: document.getElementById('pageCheck'),
   pageText: document.getElementById('pageText'),
+  siteHost: document.getElementById('siteHost'),
+  siteEnabled: document.getElementById('siteEnabled'),
+  translateFocused: document.getElementById('translateFocused'),
+  focusStatus: document.getElementById('focusStatus'),
   quickBox: document.getElementById('quickBox'),
   quickInput: document.getElementById('quickInput'),
   quickGo: document.getElementById('quickGo'),
@@ -152,6 +156,11 @@ function highlightQuickBox(note) {
 
 /* ------------------------- 当前页面可用性自检 ------------------------- */
 
+/** 当前标签页（写操作都要用到） */
+let currentTab = null;
+/** 当前站点域名（站点开关用） */
+let currentHost = '';
+
 async function checkCurrentPage() {
   let tab = null;
   try {
@@ -165,7 +174,25 @@ async function checkCurrentPage() {
     return;
   }
 
+  currentTab = tab;
+
   const url = tab.url || tab.pendingUrl || '';
+  currentHost = hostOf(url);
+
+  if (currentHost) {
+    els.siteHost.textContent = currentHost;
+    els.siteHost.title = currentHost;
+  }
+
+  // 先按本地配置给站点开关摆个初值，等 ping 回来再用页面里的权威结果覆盖
+  try {
+    const st = await chrome.storage.local.get(['blacklist', 'siteWhitelist']);
+    const bl = Array.isArray(st.blacklist) ? st.blacklist : [];
+    const wl = Array.isArray(st.siteWhitelist) ? st.siteWhitelist : [];
+    renderSiteSwitch(!bl.includes(currentHost) && (!wl.length || wl.includes(currentHost)));
+  } catch (_) {
+    /* ignore */
+  }
 
   // 新标签页：Chromium 禁止扩展注入，这不是 bug，给出替代方案
   if (NTP_RE.test(url)) {
@@ -204,17 +231,133 @@ async function checkCurrentPage() {
   }
 
   if (resp.blacklisted) {
-    setPageCheck('warn', `${resp.host} 在黑名单里，该站点不翻译`);
+    setPageCheck(
+      'warn',
+      resp.siteReason === 'whitelist'
+        ? `${resp.host} 不在白名单里，该站点不翻译`
+        : `${resp.host} 在黑名单里，该站点不翻译`
+    );
+    renderSiteSwitch(false);
     return;
   }
+
+  renderSiteSwitch(true);
 
   if (!resp.hasKey) {
     setPageCheck('warn', '页面已就绪，但还没填 API Key');
     return;
   }
 
-  setPageCheck('ok', `当前页面已就绪 · 连敲 ${resp.triggerCount} 次空格即可翻译`);
+  setPageCheck(
+    'ok',
+    `当前页面已就绪 · 连敲 ${resp.triggerCount} 次空格，或点输入框里的「译」`
+  );
 }
+
+/* ------------------------------ 站点开关 ------------------------------ */
+
+/** 从 URL 里取域名（取不到就返回空串） */
+function hostOf(url) {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch (_) {
+    return '';
+  }
+}
+
+/** 站点开关的显示状态 */
+function renderSiteSwitch(allowed) {
+  els.siteEnabled.checked = !!allowed;
+  els.siteEnabled.title = allowed ? '点击可在此网站停用翻译' : '点击可在此网站启用翻译';
+}
+
+/**
+ * 「在此网站启用 / 停用」。
+ *
+ * 启用的做法：从黑名单里去掉；如果用户开了白名单，再把本站加进白名单。
+ * 停用的做法：加进黑名单。
+ * 这样开关只有「生效 / 不生效」两种语义，不会出现「开关是开的但插件不工作」。
+ */
+els.siteEnabled.addEventListener('change', async () => {
+  const host = currentHost;
+  if (!host) {
+    renderSiteSwitch(false);
+    return;
+  }
+
+  const want = els.siteEnabled.checked;
+
+  let stored = {};
+  try {
+    stored = await chrome.storage.local.get(['blacklist', 'siteWhitelist']);
+  } catch (_) {
+    stored = {};
+  }
+
+  const blacklist = Array.isArray(stored.blacklist) ? stored.blacklist.slice() : [];
+  const whitelist = Array.isArray(stored.siteWhitelist) ? stored.siteWhitelist.slice() : [];
+
+  if (want) {
+    const i = blacklist.indexOf(host);
+    if (i >= 0) blacklist.splice(i, 1);
+    if (whitelist.length && whitelist.indexOf(host) === -1) whitelist.push(host);
+  } else if (blacklist.indexOf(host) === -1) {
+    blacklist.push(host);
+  }
+
+  try {
+    await chrome.storage.local.set({ blacklist, siteWhitelist: whitelist });
+  } catch (_) {
+    /* ignore */
+  }
+
+  // 让内容脚本立刻重新判断（它监听了 storage.onChanged）
+  renderSiteSwitch(want);
+});
+
+/* -------------------------- 翻译当前输入框 -------------------------- */
+
+els.translateFocused.addEventListener('click', async () => {
+  if (!currentTab || !currentTab.id) {
+    els.focusStatus.textContent = '读不到当前标签页';
+    els.focusStatus.className = 'focusbox__status focusbox__status--err';
+    return;
+  }
+
+  els.translateFocused.disabled = true;
+  els.focusStatus.textContent = '翻译中…';
+  els.focusStatus.className = 'focusbox__status';
+
+  let resp = null;
+  try {
+    resp = await chrome.tabs.sendMessage(currentTab.id, { type: 'translateFocused' });
+  } catch (_) {
+    resp = null;
+  }
+
+  els.translateFocused.disabled = false;
+
+  if (!resp) {
+    els.focusStatus.textContent = '这个页面还没加载插件 —— 按 F5 刷新一下';
+    els.focusStatus.className = 'focusbox__status focusbox__status--err';
+    return;
+  }
+
+  if (!resp.ok) {
+    els.focusStatus.textContent = resp.error || '翻译失败';
+    els.focusStatus.className = 'focusbox__status focusbox__status--err';
+    return;
+  }
+
+  if (resp.copied) {
+    els.focusStatus.textContent = '内容已变动，译文已复制到剪贴板';
+    els.focusStatus.className = 'focusbox__status focusbox__status--err';
+    return;
+  }
+
+  els.focusStatus.textContent = '已替换到输入框';
+  els.focusStatus.className = 'focusbox__status focusbox__status--ok';
+});
 
 /* ------------------------------- 快捷翻译 ------------------------------- */
 
@@ -271,7 +414,9 @@ async function init() {
     'providerStats',
     'targetLang',
     'triggerCount',
-    'engines'
+    'engines',
+    'blacklist',
+    'siteWhitelist'
   ]);
 
   els.enabled.checked = stored.enabled !== false;
@@ -283,7 +428,11 @@ async function init() {
   renderSpeed(stored.providers, stored.providerStats);
 
   const times = stored.triggerCount || 3;
-  els.hint.innerHTML = `在任意输入框输入中文，<b>连敲 ${times} 次空格</b>即可翻译并替换。`;
+  els.hint.innerHTML =
+    `在任意输入框输入中文，<b>连敲 ${times} 次空格</b>即可翻译并替换；` +
+    '也可以点输入框里的<b>「译」</b>按钮。';
+
+  // 站点开关的初值由 checkCurrentPage() 按当前域名设置
 
   checkCurrentPage();
   renderDriftWarn(); // 不 await：它要等后台回话，别拖慢界面渲染

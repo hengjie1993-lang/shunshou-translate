@@ -159,8 +159,22 @@
         </label>
       </div>
 
+      <div class="opt-row">
+        <div class="opt-row__text">
+          <span class="opt-row__name">悬浮翻译按钮</span>
+          <span class="opt-row__desc">聚焦输入框时在框内出现一个「译」，点一下就翻译。Reddit 这类把编辑器放在 shadow root 里的站点，靠它最稳。</span>
+        </div>
+        <label class="switch switch--sm" title="启用 / 停用">
+          <input type="checkbox" id="floatingButton" />
+          <span class="switch__track"></span>
+        </label>
+      </div>
+
       <label class="field__label" for="blacklist">黑名单域名（每行一个，命中后该站点不启用翻译）</label>
       <textarea class="field__control" id="blacklist" rows="3" spellcheck="false" placeholder="mail.google.com&#10;docs.google.com"></textarea>
+
+      <label class="field__label" for="siteWhitelist">白名单域名（每行一个，留空 = 所有网站都启用；填了就只在这些站点生效）</label>
+      <textarea class="field__control" id="siteWhitelist" rows="3" spellcheck="false" placeholder="reddit.com&#10;twitter.com"></textarea>
     </section>
 
     <footer class="page__foot">

@@ -38,6 +38,8 @@ const els = {
   engineGoogleStat: document.getElementById('engineGoogleStat'),
   engineLocalStat: document.getElementById('engineLocalStat'),
   blacklist: document.getElementById('blacklist'),
+  siteWhitelist: document.getElementById('siteWhitelist'),
+  floatingButton: document.getElementById('floatingButton'),
   resetBtn: document.getElementById('resetBtn')
 };
 
@@ -80,7 +82,8 @@ async function persist(patch) {
   flashSaved();
 }
 
-function parseBlacklist(text) {
+/** 把多行文本解析成域名数组（黑名单 / 白名单共用） */
+function parseDomainList(text) {
   const seen = new Set();
   const out = [];
   for (const raw of String(text || '').split(/[\n,;，；]/)) {
@@ -317,7 +320,9 @@ function renderForm() {
   const engines = state.engines || {};
   els.engineGoogle.checked = engines.google !== false;
   els.engineLocal.checked = engines.local === true;
+  els.floatingButton.checked = state.floatingButton !== false;
   els.blacklist.value = (Array.isArray(state.blacklist) ? state.blacklist : []).join('\n');
+  els.siteWhitelist.value = (Array.isArray(state.siteWhitelist) ? state.siteWhitelist : []).join('\n');
   renderLanguages(state.targetLang || 'en');
 }
 
@@ -602,20 +607,35 @@ function bind() {
   });
 
   const saveBlacklist = debounce(() => {
-    persist({ blacklist: parseBlacklist(els.blacklist.value) });
+    persist({ blacklist: parseDomainList(els.blacklist.value) });
+  }, 500);
+
+  const saveWhitelist = debounce(() => {
+    persist({ siteWhitelist: parseDomainList(els.siteWhitelist.value) });
   }, 500);
 
   els.blacklist.addEventListener('input', saveBlacklist);
   els.blacklist.addEventListener('blur', () => {
-    const list = parseBlacklist(els.blacklist.value);
+    const list = parseDomainList(els.blacklist.value);
     els.blacklist.value = list.join('\n');
     persist({ blacklist: list });
+  });
+
+  els.siteWhitelist.addEventListener('input', saveWhitelist);
+  els.siteWhitelist.addEventListener('blur', () => {
+    const list = parseDomainList(els.siteWhitelist.value);
+    els.siteWhitelist.value = list.join('\n');
+    persist({ siteWhitelist: list });
+  });
+
+  els.floatingButton.addEventListener('change', () => {
+    persist({ floatingButton: els.floatingButton.checked });
   });
 
   els.resetBtn.addEventListener('click', async () => {
     const ok = window.confirm('确定恢复默认设置？已保存的 API Key 也会被清空。');
     if (!ok) return;
-    await saveSettings({ ...DEFAULT_SETTINGS, providers: [{ ...DEFAULT_SETTINGS.providers[0] }] });
+    await saveSettings({ ...DEFAULT_SETTINGS, providers: [] });
     state = await loadSettings();
     await refreshStats();
     renderAll();

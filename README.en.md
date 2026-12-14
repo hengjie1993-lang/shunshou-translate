@@ -74,14 +74,59 @@ Distribution is currently GitHub Releases only; it is not on either extension st
 
 ## Usage
 
+**Way 1 (recommended): the floating “译” button**
+
+1. Click into any text box on a normal web page.
+2. Type your Chinese text.
+3. Click the green **“译”** button that appears inside the field.
+
+The button only shows up while a text box is focused, and clicking it never steals focus
+from the field. On very narrow fields it moves just outside the right edge.
+
+**Way 2: press the spacebar three times**
+
 1. Click into any text box on a normal web page.
 2. Type your Chinese text.
 3. Press the spacebar three times in a row.
 4. The text is replaced by the translation. Press `Ctrl+Z` to undo.
 
+**Way 3: the popup**
+
+Focus a text box, open the popup (`Alt+Shift+T`) and click **“翻译当前输入框”** —
+useful when the floating button does not show up.
+
 The three-space trigger is configurable (2–4 presses, with a time window), and the extension ignores keystrokes produced by a Chinese IME so you will not trigger it accidentally while picking candidates.
 
 **On `chrome://` / `edge://` pages, the new tab page, and the extension store** no extension can inject a content script — that is a Chromium restriction, not a bug. Use the toolbar popup instead: it has a quick-translate box that works on any page.
+
+---
+
+## Why it does not work on Reddit (fixed in v1.13)
+
+**Symptom**: the three-space trigger works in a Google search box, but nothing happens in
+a Reddit post title or body box.
+
+**The cause is not the translation API — the extension could not find the input at all.**
+
+Modern Reddit (`shreddit`) is not a plain web page: its whole UI is built from web
+components, so the title input and the body editor live inside **shadow roots**.
+Keyboard events still bubble up to `document`, but `event.target` is *retargeted* to the
+host element — the real `<input>` / `contenteditable` is never handed to the page.
+An extension that looks the field up through `event.target` therefore never finds it.
+
+**v1.13 fixes it in three ways:**
+
+| Change | What it fixes |
+|---|---|
+| Locate the field through `event.composedPath()` | Inputs inside open shadow roots are found |
+| Add the floating “译” button | No keyboard heuristic involved — works in any editor. The button is anchored to `body` with fixed positioning, so a site's own slot-based layout cannot hide it |
+| Dispatch an `input` event after writing back | Controlled components (React) no longer overwrite the translation on the next render — “it translated, then turned back to Chinese” is gone too |
+
+**On Reddit**: type in the title or body box, then click the **“译”** button (or press the
+spacebar three times — both work).
+
+> You can also switch sites on the fly from the popup (“在此网站启用翻译”), or list the
+> sites you want in the settings page (white list).
 
 ## How it works
 

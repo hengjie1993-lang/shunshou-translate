@@ -41,6 +41,26 @@
     <span class="pagecheck__text" id="pageText">正在检查当前页面…</span>
   </div>
 
+  <!-- 当前站点开关：插件装在所有网站上，总得给用户一个「这个站别烦我」的出口 -->
+  <div class="siterow">
+    <span class="siterow__text">
+      <span class="siterow__host" id="siteHost">当前站点</span>
+      <span class="siterow__sub">在此网站启用翻译</span>
+    </span>
+    <label class="switch switch--sm" title="在此网站启用 / 停用">
+      <input type="checkbox" id="siteEnabled" />
+      <span class="switch__track"></span>
+    </label>
+  </div>
+
+  <!-- 兜底入口：页面里没弹出悬浮按钮时（比如编辑器在 closed shadow root 里）也能用 -->
+  <div class="focusbox">
+    <button class="btn btn--sm btn--wide" id="translateFocused" type="button">
+      翻译当前输入框
+    </button>
+    <span class="focusbox__status" id="focusStatus"></span>
+  </div>
+
   <section class="field">
     <label class="field__label" for="lang">目标语言</label>
     <select class="field__control" id="lang"></select>
@@ -67,7 +87,7 @@
   </section>
 
   <p class="hint" id="hint">
-    在任意输入框输入中文，<b>连敲 3 次空格</b>即可翻译并替换。
+    在任意输入框输入中文，<b>连敲 3 次空格</b>即可翻译并替换；也可以点输入框里的<b>「译」</b>按钮。
   </p>
 
   <footer class="foot">
