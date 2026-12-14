@@ -263,6 +263,25 @@ body {
   outline-offset: 2px;
 }
 
+/* 小号开关：用在「当前网站」那一行。
+   顶部那个开关管的是整个插件，这里管的是当前站点 ——
+   尺寸分一档，用户一眼能看出这俩不是一回事。 */
+.switch--sm .switch__track {
+  width: 32px;
+  height: 18px;
+}
+
+.switch--sm .switch__track::after {
+  width: 14px;
+  height: 14px;
+  top: 2px;
+  left: 2px;
+}
+
+.switch--sm input:checked + .switch__track::after {
+  transform: translateX(14px);
+}
+
 /* -------------------------------- 状态区 -------------------------------- */
 /* 一条页面状态 + 一排小徽章。原来每条状态都是整幅色块，弹窗一屏塞不下，
    真正要点的「翻译」按钮被挤到看不见的地方。 */
@@ -358,10 +377,6 @@ body {
 }
 
 /* 「免费引擎已就绪」不是故障，只是一句说明 —— 不给它整块绿底 */
-.chip--note {
-  color: var(--text-mute);
-}
-
 .chip--speed {
   color: var(--text-mute);
 }
@@ -755,19 +770,6 @@ body {
   color: var(--text);
 }
 
-/* 纯文字按钮：最轻的一档，放在页脚 */
-.btn--quiet {
-  background: transparent;
-  color: var(--text-faint);
-  font-size: 11.5px;
-  min-height: 28px;
-}
-
-.btn--quiet:hover {
-  background: var(--bg-soft);
-  color: var(--text-mute);
-}
-
 /* 页脚入口用描边款：比纯文字重一点（它是个真入口），
    又不至于抢走主按钮的位置 */
 .btn--link {
@@ -802,7 +804,6 @@ body {
 
 /* 键盘可达性：只在键盘 Tab 到的时候出现 */
 .btn:focus-visible,
-.field__control:focus-visible,
 .quick__input:focus-visible,
 .quick__langselect:focus-visible,
 .link:focus-visible {

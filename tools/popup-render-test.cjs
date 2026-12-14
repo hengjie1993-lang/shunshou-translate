@@ -207,6 +207,21 @@ const snapshot = () => ({
   if (!r.siteCardVisible) note('[A] 普通网页里「当前网站」开关必须露出来');
   if (!r.siteSub || !/已在此网站/.test(r.siteSub)) note('[A] 站点副标题要说明当前状态，实际: ' + r.siteSub);
   if (r.footVisible) note('[A] 已配好服务商时页脚不该还留着（会剩一条没内容的分隔线）');
+
+  // 顶部开关管整个插件，站点开关只管当前站点 —— 尺寸必须分一档，
+  // 否则用户会以为它们是同一个东西
+  const switchSizes = await pageA.evaluate(() => {
+    const big = document.querySelector('.head__right .switch__track');
+    const small = document.querySelector('.site__row .switch__track');
+    return {
+      big: big ? Math.round(big.getBoundingClientRect().width) : 0,
+      small: small ? Math.round(small.getBoundingClientRect().width) : 0
+    };
+  });
+  console.log('开关尺寸: 顶部', switchSizes.big, 'px / 站点', switchSizes.small, 'px');
+  if (!(switchSizes.small > 0 && switchSizes.small < switchSizes.big)) {
+    note('[A] 站点开关应比顶部开关小一档，实际: 顶部 ' + switchSizes.big + ' / 站点 ' + switchSizes.small);
+  }
   if (errorsA.length) note('[A] 页面报错: ' + errorsA.join(' | '));
 
   await pageA.setViewportSize({ width: 380, height: 640 });
