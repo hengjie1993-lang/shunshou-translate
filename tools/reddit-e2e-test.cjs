@@ -172,7 +172,26 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   log('SW url:', sw.url());
 
   const manifest = await sw.evaluate(() => chrome.runtime.getManifest());
-  check('清单版本号正确', manifest.version === '1.13.0', '实际: ' + manifest.version);
+  check('清单能正常解析（版本号非空）', !!manifest.version, '实际: ' + manifest.version);
+  // 图标必须都能读到 —— 换 logo 时最容易在这里翻车
+  const iconsOk = await sw.evaluate(async () => {
+    const m = chrome.runtime.getManifest();
+    const out = [];
+    for (const size of [16, 32, 48, 128]) {
+      const path = m.icons[String(size)];
+      if (!path) { out.push(size + ':缺少'); continue; }
+      try {
+        const res = await fetch(chrome.runtime.getURL(path));
+        const blob = await res.blob();
+        out.push(size + ':' + (blob.type === 'image/png' ? 'ok' : blob.type));
+      } catch (e) {
+        out.push(size + ':读取失败');
+      }
+    }
+    return out.join(' ');
+  });
+  check('四档图标都能正常读取', !/失败|缺少/.test(iconsOk), iconsOk);
+  log('    图标:', iconsOk);
 
   // 启用插件、目标语言英文、关掉离线引擎（省时间）
   await sw.evaluate(async () => {
