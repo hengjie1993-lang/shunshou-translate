@@ -49,7 +49,7 @@ const note = (msg) => problems.push(msg);
 
 /* --------------------------------- mock 注入 --------------------------------- */
 
-function mockChrome({ tabUrl, pingOk, swVersion, diskVersion = '9.9.9-test' }) {
+function mockChrome({ tabUrl, pingOk, swVersion, diskVersion = '9.9.9-test', providers, engines }) {
   // 真实扩展里 manifest.json 是磁盘文件，这里用 fetch 拦截伪造「磁盘版本」。
   // 默认与页面版本一致 → 版本自检不该报警。
   const runningSw = swVersion === undefined ? '9.9.9-test' : swVersion;
@@ -70,7 +70,7 @@ function mockChrome({ tabUrl, pingOk, swVersion, diskVersion = '9.9.9-test' }) {
     enabled: true,
     targetLang: 'en',
     triggerCount: 3,
-    providers: [
+    providers: providers || [
       { id: 'p1', name: 'Groq', endpoint: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile', apiKey: 'gsk_x', enabled: true },
       { id: 'p2', name: 'Agnes AI', endpoint: 'https://apihub.agnes-ai.com/v1/chat/completions', model: 'agnes-2.0-flash', apiKey: 'sk_y', enabled: true }
     ],
@@ -79,6 +79,8 @@ function mockChrome({ tabUrl, pingOk, swVersion, diskVersion = '9.9.9-test' }) {
       p2: { emaMs: 3000, samples: 6, fails: 0, failStreak: 0, cooldownUntil: 0, updatedAt: Date.now() }
     }
   };
+
+  if (engines) store.engines = engines;
 
   globalThis.chrome = {
     storage: {
@@ -136,11 +138,28 @@ const snapshot = () => ({
     const el = document.getElementById('quickBox');
     return !!el && getComputedStyle(el).display !== 'none';
   })(),
+  siteHost: document.getElementById('siteHost')?.textContent.trim(),
+  siteSub: document.getElementById('siteSub')?.textContent.trim(),
+  footVisible: (() => {
+    const el = document.getElementById('foot');
+    return !!el && getComputedStyle(el).display !== 'none';
+  })(),
+  siteCardVisible: (() => {
+    const el = document.getElementById('siteCard');
+    return !!el && getComputedStyle(el).display !== 'none';
+  })(),
+  focusBlockVisible: (() => {
+    const el = document.getElementById('focusBlock');
+    return !!el && getComputedStyle(el).display !== 'none';
+  })(),
   driftVisible: (() => {
     const el = document.getElementById('driftWarn');
     return !!el && getComputedStyle(el).display !== 'none';
   })(),
-  driftText: document.getElementById('driftText')?.textContent.trim() || ''
+  driftText: document.getElementById('driftText')?.textContent.trim() || '',
+  // 弹窗最高只能有 600px，横向也不能溢出 —— 否则用户得在弹窗里再滚动才能按到按钮
+  bodyHeight: document.body.scrollHeight,
+  bodyWidth: document.body.scrollWidth
 });
 
 /* --------------------------------- 主流程 --------------------------------- */
@@ -182,7 +201,18 @@ const snapshot = () => ({
   if (r.langOptions !== 14) note('[A] 语言选项应为 14');
   if (!/9\.9\.9-test/.test(r.statusText || '')) note('[A] 状态行应带实际加载的版本号，实际: ' + r.statusText);
   if (r.driftVisible) note('[A] 版本一致时不应显示「后台还在跑旧版本」告警，实际文案: ' + r.driftText);
+  if (r.bodyHeight > 600) note('[A] 弹窗内容超过 600px，用户还得滚动才能按到底部按钮，实际: ' + r.bodyHeight);
+  if (r.bodyWidth > 380) note('[A] 弹窗横向溢出，实际: ' + r.bodyWidth);
+  if (!r.focusBlockVisible) note('[A] 普通网页里「翻译当前输入框」必须可用');
+  if (!r.siteCardVisible) note('[A] 普通网页里「当前网站」开关必须露出来');
+  if (!r.siteSub || !/已在此网站/.test(r.siteSub)) note('[A] 站点副标题要说明当前状态，实际: ' + r.siteSub);
+  if (r.footVisible) note('[A] 已配好服务商时页脚不该还留着（会剩一条没内容的分隔线）');
   if (errorsA.length) note('[A] 页面报错: ' + errorsA.join(' | '));
+
+  await pageA.setViewportSize({ width: 380, height: 640 });
+  const shotA = path.join(ROOT, 'tools', 'popup-preview-page.png');
+  await pageA.screenshot({ path: shotA, fullPage: true });
+  console.log('普通网页截图已保存:', shotA);
   await ctxA.close();
 
   /* ============ 场景 A2：后台仍在跑旧版本 ============ */
@@ -208,7 +238,7 @@ const snapshot = () => ({
   if (!/v1\.0\.0|v9\.9\.9-test/.test(r2.driftText)) note('[A2] 告警应写出实际在跑的版本号，实际: ' + r2.driftText);
   if (errorsA2.length) note('[A2] 页面报错: ' + errorsA2.join(' | '));
 
-  await pageA2.setViewportSize({ width: 420, height: 700 });
+  await pageA2.setViewportSize({ width: 380, height: 640 });
   const driftShot = path.join(ROOT, 'tools', 'popup-preview-stale.png');
   await pageA2.screenshot({ path: driftShot, fullPage: true });
   console.log('版本告警截图已保存:', driftShot);
@@ -238,6 +268,11 @@ const snapshot = () => ({
   if (!b.quickFocused) note('[B] 新标签页上应高亮快捷翻译框');
   if (!/快捷翻译/.test(b.hint)) note('[B] 底部提示应指向快捷翻译，实际: ' + b.hint);
   if (/连敲 3 次空格/.test(b.hint)) note('[B] 新标签页上不该再提「连敲空格」');
+  if (b.siteHost === 'newtab') note('[B] 站点名不该直接暴露 newtab 这种机器域名');
+  if (!/新标签页/.test(b.siteHost || '')) note('[B] 站点名应显示「新标签页」，实际: ' + b.siteHost);
+  if (b.focusBlockVisible) note('[B] 新标签页里内容脚本进不去，不该露出「翻译当前输入框」按钮');
+  if (b.bodyHeight > 600) note('[B] 弹窗内容超过 600px，实际: ' + b.bodyHeight);
+  if (b.bodyWidth > 380) note('[B] 弹窗横向溢出，实际: ' + b.bodyWidth);
 
   /* ---- 验证快捷翻译真的能工作 ---- */
   await pageB.fill('#quickInput', '今天天气很好');
@@ -261,7 +296,7 @@ const snapshot = () => ({
 
   /* ---- 截图（趁译文还在，展示实际效果） ---- */
   const shot = path.join(ROOT, 'tools', 'popup-preview.png');
-  await pageB.setViewportSize({ width: 320, height: 640 });
+  await pageB.setViewportSize({ width: 380, height: 640 });
   await pageB.screenshot({ path: shot, fullPage: true });
   console.log('截图已保存:', shot);
 
@@ -275,6 +310,46 @@ const snapshot = () => ({
 
   if (errorsB.length) note('[B] 页面报错: ' + errorsB.join(' | '));
   await ctxB.close();
+
+  /* ============ 场景 C：全新安装 —— 一个服务商都没配 ============ */
+  console.log('\n=== 场景 C：全新安装（只有免费引擎，没有任何 AI 服务商）===');
+
+  const ctxC = await browser.newContext();
+  const errorsC = [];
+  await ctxC.addInitScript(mockChrome, {
+    tabUrl: 'https://example.com/',
+    pingOk: true,
+    providers: [],
+    engines: { google: true, local: false }
+  });
+  const pageC = await ctxC.newPage();
+  pageC.on('pageerror', (e) => errorsC.push(String(e)));
+  pageC.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) errorsC.push('console: ' + m.text()); });
+
+  await pageC.goto(url, { waitUntil: 'load' });
+  await pageC.waitForTimeout(600);
+  const c = await pageC.evaluate(snapshot);
+  const cFooter = await pageC.evaluate(() => {
+    const b = document.getElementById('getKey');
+    return { visible: !!b && getComputedStyle(b).display !== 'none', label: b?.textContent.trim() || '' };
+  });
+
+  console.log('服务商状态:', c.providerStatus);
+  console.log('智能模式:', c.speedVisible ? c.speedText : '（未显示）');
+  console.log('页脚按钮:', cFooter.visible ? `显示 ✓ (${cFooter.label})` : '隐藏 ✗');
+
+  if (!/免费引擎/.test(c.providerStatus || '')) note('[C] 没配服务商时应说明免费引擎可用，实际: ' + c.providerStatus);
+  if (c.speedVisible) note('[C] 没有服务商时不该显示「智能模式」');
+  if (!cFooter.visible) note('[C] 新用户应能看到「添加 AI 服务商」入口');
+  if (!c.footVisible) note('[C] 有入口时页脚必须露出来');
+  if (c.bodyHeight > 600) note('[C] 全新安装时弹窗超过 600px，实际: ' + c.bodyHeight);
+  if (errorsC.length) note('[C] 页面报错: ' + errorsC.join(' | '));
+
+  await pageC.setViewportSize({ width: 380, height: 640 });
+  const shotC = path.join(ROOT, 'tools', 'popup-preview-fresh.png');
+  await pageC.screenshot({ path: shotC, fullPage: true });
+  console.log('全新安装截图已保存:', shotC);
+  await ctxC.close();
 
   /* ---- 暗色模式：令牌应当整片翻过来，不留纯白底 ---- */
   const ctxD = await browser.newContext({ colorScheme: 'dark' });
@@ -308,7 +383,7 @@ const snapshot = () => ({
   if (!/dark/.test(darkProbe.scheme)) note('color-scheme 未切到 dark: ' + darkProbe.scheme);
 
   const darkShot = path.join(ROOT, 'tools', 'popup-preview-dark.png');
-  await pageD.setViewportSize({ width: 320, height: 640 });
+  await pageD.setViewportSize({ width: 380, height: 640 });
   await pageD.screenshot({ path: darkShot, fullPage: true });
   console.log('暗色截图已保存:', darkShot);
   console.log(

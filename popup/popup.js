@@ -18,7 +18,11 @@ const els = {
   pageCheck: document.getElementById('pageCheck'),
   pageText: document.getElementById('pageText'),
   siteHost: document.getElementById('siteHost'),
+  siteSub: document.getElementById('siteSub'),
+  siteCard: document.getElementById('siteCard'),
   siteEnabled: document.getElementById('siteEnabled'),
+  focusBlock: document.getElementById('focusBlock'),
+  focusDivider: document.getElementById('focusDivider'),
   translateFocused: document.getElementById('translateFocused'),
   focusStatus: document.getElementById('focusStatus'),
   quickBox: document.getElementById('quickBox'),
@@ -26,9 +30,11 @@ const els = {
   quickGo: document.getElementById('quickGo'),
   quickCopy: document.getElementById('quickCopy'),
   quickStatus: document.getElementById('quickStatus'),
+  quickResult: document.getElementById('quickResult'),
   quickOutput: document.getElementById('quickOutput'),
   openOptions: document.getElementById('openOptions'),
   getKey: document.getElementById('getKey'),
+  foot: document.getElementById('foot'),
   driftWarn: document.getElementById('driftWarn'),
   driftText: document.getElementById('driftText'),
   driftAction: document.getElementById('driftAction')
@@ -65,26 +71,30 @@ function renderProviderStatus(providers, engines) {
   els.keyStatus.hidden = false;
 
   if (usable > 0) {
-    els.keyStatus.className = 'status status--ok';
+    els.keyStatus.className = 'chip chip--ok';
     els.keyStatusText.textContent =
-      list.length > 1 ? `${usable} / ${list.length} 家服务可用` : `${list[0].name} 已配置`;
+      list.length > 1 ? `${usable} / ${list.length} 家可用` : `${list[0].name} 已配置`;
     els.keyStatusAction.hidden = true;
     els.statusText.textContent = '已就绪 · ' + runningVersion();
   } else if (freeOk) {
-    els.keyStatus.className = 'status status--ok';
-    els.keyStatusText.textContent = '免费引擎已就绪，不配 AI 服务也能翻译';
+    // 徽章位置窄，长句会顶到换行 —— 短句放面上，完整解释挂 title
+    els.keyStatus.className = 'chip chip--ok';
+    els.keyStatusText.textContent = '免费引擎已就绪';
+    els.keyStatus.title = '不配 AI 服务商也能翻译';
     els.keyStatusAction.hidden = true;
     els.statusText.textContent = '已就绪 · ' + runningVersion();
   } else {
-    els.keyStatus.className = 'status status--warn';
+    els.keyStatus.className = 'chip chip--warn';
     els.keyStatusText.textContent = '还没有可用的翻译服务';
     els.keyStatusAction.hidden = false;
     els.keyStatusAction.textContent = '去设置';
     els.statusText.textContent = '未配置 · ' + runningVersion();
   }
 
-  // 已经配好服务商时，不再劝他去加 —— 按钮收起来，让「打开设置」占满整行
+  // 已经配好服务商时，不再劝他去加 —— 按钮收起来，页脚整条一起收，
+  // 否则会剩下一条没有内容却还带着分隔线的空壳
   els.getKey.hidden = usable > 0;
+  els.foot.hidden = usable > 0;
 }
 
 /**
@@ -136,10 +146,13 @@ function renderSpeed(providers, stats) {
   const info = describeStat(stats && stats[first.id]);
 
   els.speedRow.hidden = false;
-  els.speedText.textContent =
-    ordered.length > 1
-      ? `优先使用 ${first.name}（${info.text}），失败自动切换`
-      : `优先使用 ${first.name}（${info.text}）`;
+  els.speedRow.className = 'chip chip--speed';
+  // 徽章只有一行宽，长句会被截断 —— 完整说明挂 title 上
+  // 「实测」二字在设置页有意义，在这里省掉：前面已经有「智能模式」和 ⚡ 了
+  const short = info.text.replace(/^实测\s*/, '');
+  els.speedText.textContent = `优先使用 ${first.name}（${short}）`;
+  els.speedRow.title =
+    ordered.length > 1 ? '失败时会自动切换到下一家服务' : '当前只有一家服务可用';
 }
 
 function setPageCheck(kind, text) {
@@ -180,7 +193,7 @@ async function checkCurrentPage() {
   currentHost = hostOf(url);
 
   if (currentHost) {
-    els.siteHost.textContent = currentHost;
+    els.siteHost.textContent = friendlyHost(currentHost);
     els.siteHost.title = currentHost;
   }
 
@@ -199,9 +212,11 @@ async function checkCurrentPage() {
     const name = detectBrowser().name;
     setPageCheck(
       'warn',
-      '新标签页是浏览器内置页面，任何扩展都无法在这里翻译 —— 用下面的「快捷翻译」即可'
+      '新标签页是浏览器内置页面，扩展无法注入 —— 用下面的「快捷翻译」'
     );
     els.hint.innerHTML = `新标签页不支持三连空格（${name} 限制）。用上面的<b>快捷翻译</b>，或换个普通网页使用。`;
+    setSiteCard(false);
+    setFocusBlock(false);
     highlightQuickBox();
     return;
   }
@@ -209,6 +224,8 @@ async function checkCurrentPage() {
   if (!/^https?:/i.test(url)) {
     setPageCheck('err', '此页面不支持（浏览器内置页 / 扩展页 / 应用商店），换个普通网页再试');
     els.hint.innerHTML = '这个页面无法翻译，用上面的<b>快捷翻译</b>，或换个普通网页。';
+    setSiteCard(false);
+    setFocusBlock(false);
     highlightQuickBox();
     return;
   }
@@ -219,6 +236,10 @@ async function checkCurrentPage() {
   } catch (_) {
     resp = null;
   }
+
+  // 走到这儿说明是普通网页：站点开关和「翻译当前输入框」都用得上
+  setSiteCard(true);
+  setFocusBlock(true);
 
   if (!resp || !resp.ok) {
     setPageCheck('err', '这个页面还没加载插件 —— 按 F5 刷新一下页面即可');
@@ -248,10 +269,7 @@ async function checkCurrentPage() {
     return;
   }
 
-  setPageCheck(
-    'ok',
-    `当前页面已就绪 · 连敲 ${resp.triggerCount} 次空格，或点输入框里的「译」`
-  );
+  setPageCheck('ok', '当前页面已就绪');
 }
 
 /* ------------------------------ 站点开关 ------------------------------ */
@@ -265,10 +283,50 @@ function hostOf(url) {
   }
 }
 
+/**
+ * 浏览器内置页面用人话标出来。
+ * 直接显示 "newtab" 用户根本不知道那是什么 —— 它其实是 chrome://newtab 的 host。
+ */
+const FRIENDLY_HOSTS = [
+  [/^newtab$|^new-tab-page$/i, '新标签页'],
+  [/^extensions$/i, '扩展管理页'],
+  [/^settings$/i, '浏览器设置'],
+  [/^history$/i, '历史记录'],
+  [/^about$/i, '关于本页']
+];
+
+function friendlyHost(host) {
+  if (!host) return '当前页面';
+  for (const [re, name] of FRIENDLY_HOSTS) {
+    if (re.test(host)) return name;
+  }
+  return host.replace(/^www\./, '');
+}
+
+/**
+ * 「翻译当前输入框」靠内容脚本发消息，浏览器内置页面里根本没有内容脚本 ——
+ * 摆着只能让用户点一下吃个报错。进不去的页面直接把它收起来。
+ */
+function setFocusBlock(visible) {
+  els.focusBlock.hidden = !visible;
+  els.focusDivider.hidden = !visible;
+}
+
+/**
+ * 「当前网站」这一块同理：站点开关写的是域名黑名单，
+ * 在新标签页这种进不去的地方，写进去的 'newtab' 永远不会生效 ——
+ * 摆一个看着能点、其实没用的开关，比不摆更糟。
+ */
+function setSiteCard(visible) {
+  els.siteCard.hidden = !visible;
+}
+
 /** 站点开关的显示状态 */
 function renderSiteSwitch(allowed) {
   els.siteEnabled.checked = !!allowed;
   els.siteEnabled.title = allowed ? '点击可在此网站停用翻译' : '点击可在此网站启用翻译';
+  // 副标题要说明「现在是什么状态」，不能只是重复一遍开关的名字
+  els.siteSub.textContent = allowed ? '已在此网站启用' : '已在此网站停用';
 }
 
 /**
@@ -393,7 +451,7 @@ async function quickTranslate() {
   }
 
   els.quickOutput.textContent = resp.text;
-  els.quickOutput.hidden = false;
+  els.quickResult.hidden = false;
   els.quickCopy.hidden = false;
 
   if (resp.cached) {
@@ -429,8 +487,7 @@ async function init() {
 
   const times = stored.triggerCount || 3;
   els.hint.innerHTML =
-    `在任意输入框输入中文，<b>连敲 ${times} 次空格</b>即可翻译并替换；` +
-    '也可以点输入框里的<b>「译」</b>按钮。';
+    `在任意输入框连敲 <b>${times} 次空格</b>，或点输入框里的<b>「译」</b>按钮。`;
 
   // 站点开关的初值由 checkCurrentPage() 按当前域名设置
 

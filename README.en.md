@@ -18,6 +18,8 @@ A Chrome **and Edge** extension (Manifest V3) that works the moment you install 
 
 ![Translation in action](docs/screenshots/0-hero.png)
 
+![Toolbar popup](docs/screenshots/4-popup.png)
+
 <details>
 <summary>Settings page (light / dark)</summary>
 
@@ -131,6 +133,27 @@ spacebar three times — both work).
 
 > You can also switch sites on the fly from the popup (“在此网站启用翻译”), or list the
 > sites you want in the settings page (white list).
+
+## The popup, re-laid-out in v1.14
+
+The popup used to stack three full-width coloured banners on top, pushing the actual
+**Translate** button below the fold — and it showed the raw machine hostname (`newtab`)
+as the site name. It now follows one rule: *a popup does one job*.
+
+| Change | Why |
+|---|---|
+| Banners collapsed into one status line plus a row of small chips | Everything fits on one screen — no scrolling inside the popup to reach the button |
+| “Free engine ready” no longer gets a whole green block | It is a note, not a fault |
+| The site reads “新标签页” instead of `newtab` | A UI should say something a person understands |
+| The subtitle under the site switch states the **current** state | “Translate on this site” next to an already-on switch contradicted itself |
+| The site switch and “Translate the focused box” are hidden on pages that cannot be scripted | Those buttons could only produce an error, so hiding them is kinder than showing them |
+| The target-language dropdown moved into the translate card | One less nesting level, one less row |
+| Accent colour now comes from the logo (`#3b5bdb`), and the floating “译” button dropped the old teal | After a logo change, no button may keep the previous colour |
+
+> A real bug was fixed along the way: the popup’s quick-translate used to talk to AI
+> providers only, so a brand-new user with no API key got a 401 — while the popup header
+> said “free engine ready”. It now follows the same chain as the in-page trigger:
+> **free channel first, AI providers only as fallback**.
 
 ## How it works
 

@@ -1,97 +1,108 @@
 /* ============================================================================
-   设计令牌 —— 与 options.css 同一套命名，两处界面看起来才像一个产品。
-   参考 wandb/openui：颜色只以语义令牌出现，暗色模式只需重声明一遍同名令牌。
+   顺手翻译 · 弹窗样式
+   ----------------------------------------------------------------------------
+   设计令牌与 options.css 同一套命名，两处界面看起来才像一个产品。
+   品牌色直接从 logo 取样（#4c5fd7 / #3b5bdb / #2ec1e2），不要再随手挑蓝 ——
+   logo 是用户第一眼看到的东西，界面颜色必须和它同源，否则会像贴了个外挂。
    ============================================================================ */
 
 :root {
   color-scheme: light;
 
   /* ---- 圆角 ---- */
-  --r-xs: 6px;
-  --r-sm: 9px;
-  --r-md: 12px;
-  --r-lg: 16px;
+  --r-xs: 5px;
+  --r-sm: 8px;
+  --r-md: 11px;
+  --r-lg: 14px;
   --r-pill: 999px;
 
   /* ---- 中性色 ---- */
   --bg: #ffffff;
-  --bg-soft: #f5f7fa;
+  --bg-soft: #f4f6fa;
   --surface: #ffffff;
-  --text: #0f1115;
-  --text-mute: #565d6b;
-  --text-faint: #6b7383;
-  --border: rgba(15, 17, 21, 0.08);
-  --border-strong: rgba(15, 17, 21, 0.14);
+  --text: #10131a;
+  --text-mute: #59606f;
+  --text-faint: #858d9c;
+  --border: rgba(16, 19, 26, 0.09);
+  --border-strong: rgba(16, 19, 26, 0.16);
+  --hairline: rgba(16, 19, 26, 0.07);
 
   /* 次级按钮：无边框浅填充，与设置页保持一致 */
-  --btn-bg: #ecf0f6;
-  --btn-bg-hover: #e2e8f1;
+  --btn-bg: #eef1f6;
+  --btn-bg-hover: #e4e9f2;
 
-  /* ---- 品牌主色 ---- */
-  --blue: #2563eb;
-  --blue-soft: #eef4ff;
-  --blue-border: #c9dcff;
-  --blue-soft-hover: #e3ecff;
-  --focus-ring: rgba(37, 99, 235, 0.18);
+  /* ---- 品牌主色（取自 logo） ---- */
+  --blue: #3b5bdb;
+  --blue-strong: #334fc4;
+  --blue-soft: #eef1fe;
+  --blue-border: #cfd6fb;
+  --blue-soft-hover: #e4e8fd;
+  --focus-ring: rgba(59, 91, 219, 0.2);
   --on-accent: #ffffff;
-  --accent-grad: linear-gradient(180deg, #3b82f6, #2563eb);
+  --accent-grad: linear-gradient(135deg, #4c5fd7, #3b5bdb);
+  /* logo 右上角那点青，用在品牌装饰上，不能拿去当正文色（白底上对比度不够） */
+  --cyan: #2ec1e2;
 
   /* ---- 语义色 ---- */
-  --green: #067a46;
-  --green-soft: #e8f6ef;
+  --green: #0a7a45;
+  --green-soft: #e9f6ef;
   --red: #c0281c;
   --red-soft: #fdeeec;
-  --amber: #96620a;
-  --amber-soft: #fdf5e2;
+  --amber: #8a5a06;
+  --amber-soft: #fdf4e0;
   --amber-border: #ecd39a;
 
   /* ---- 控件 ---- */
-  --switch-off: #d3d8e0;
+  --switch-off: #d2d7e0;
   --knob: #ffffff;
 
   /* ---- 自检状态点 ---- */
-  --dot-idle: #c8ced8;
+  --dot-idle: #c5cbd6;
   --dot-ok: #12a35c;
   --dot-warn: #d99a1f;
   --dot-err: #d64545;
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 16px -12px rgba(16, 24, 40, 0.25);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
 
-    --bg: #13161c;
+    --bg: #12151b;
     --bg-soft: #191d25;
     --surface: #191d25;
-    --text: #e8ebf0;
-    --text-mute: #a2abba;
-    --text-faint: #8b95a5;
-    --border: rgba(255, 255, 255, 0.075);
-    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #e9ecf1;
+    --text-mute: #a3abba;
+    --text-faint: #8992a2;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --hairline: rgba(255, 255, 255, 0.08);
 
-    --btn-bg: #242a35;
-    --btn-bg-hover: #2d3441;
+    --btn-bg: #232935;
+    --btn-bg-hover: #2c3340;
 
-    --blue: #78a6ff;
-    --blue-soft: rgba(120, 166, 255, 0.13);
-    --blue-border: rgba(120, 166, 255, 0.28);
-    --blue-soft-hover: rgba(120, 166, 255, 0.18);
-    --focus-ring: rgba(120, 166, 255, 0.3);
+    --blue: #8ba3ff;
+    --blue-strong: #a5b8ff;
+    --blue-soft: rgba(120, 140, 255, 0.14);
+    --blue-border: rgba(120, 140, 255, 0.3);
+    --blue-soft-hover: rgba(120, 140, 255, 0.2);
+    --focus-ring: rgba(139, 163, 255, 0.32);
     --on-accent: #0b0d11;
-    --accent-grad: linear-gradient(180deg, #93b9ff, #6f9dff);
+    --accent-grad: linear-gradient(135deg, #8b9dff, #6f86f5);
+    --cyan: #4fd1ea;
 
     --green: #5fd39a;
-    --green-soft: rgba(95, 211, 154, 0.13);
+    --green-soft: rgba(95, 211, 154, 0.14);
     --red: #ff9a90;
-    --red-soft: rgba(255, 154, 144, 0.13);
+    --red-soft: rgba(255, 154, 144, 0.14);
     --amber: #e8bd63;
-    --amber-soft: rgba(232, 189, 99, 0.13);
-    --amber-border: rgba(232, 189, 99, 0.3);
+    --amber-soft: rgba(232, 189, 99, 0.14);
+    --amber-border: rgba(232, 189, 99, 0.32);
 
     --switch-off: #333b48;
-    --knob: #e8ebf0;
+    --knob: #e9ecf1;
 
     --dot-idle: #3d4553;
     --dot-ok: #5fd39a;
@@ -99,6 +110,7 @@
     --dot-err: #ff9a90;
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px -12px rgba(0, 0, 0, 0.6);
   }
 }
 
@@ -112,9 +124,9 @@
 }
 
 body {
-  width: 336px;
+  width: 364px;
   margin: 0;
-  padding: 16px;
+  padding: 13px 14px 12px;
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
@@ -124,12 +136,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ------------------------------- 顶部品牌区 ------------------------------- */
+
 .head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 11px;
 }
 
 .brand {
@@ -140,10 +154,12 @@ body {
 }
 
 .brand__icon {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-md);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   flex: 0 0 auto;
+  /* 品牌板上的图标带一层柔和投影，界面上对齐这个感觉 */
+  box-shadow: 0 2px 7px rgba(59, 91, 219, 0.28);
 }
 
 .brand__text {
@@ -152,16 +168,50 @@ body {
 
 .brand__name {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 14.5px;
+  font-weight: 650;
   letter-spacing: -0.01em;
 }
 
 .brand__sub {
-  margin: 1px 0 0;
+  margin: 0;
   font-size: 11.5px;
   color: var(--text-mute);
 }
+
+.head__right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.iconbtn:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.iconbtn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+/* --------------------------------- 开关 --------------------------------- */
 
 .switch {
   position: relative;
@@ -213,82 +263,24 @@ body {
   outline-offset: 2px;
 }
 
-.status {
+/* -------------------------------- 状态区 -------------------------------- */
+/* 一条页面状态 + 一排小徽章。原来每条状态都是整幅色块，弹窗一屏塞不下，
+   真正要点的「翻译」按钮被挤到看不见的地方。 */
+
+.statusbar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: var(--r-md);
-  margin-bottom: 12px;
-  font-size: 12px;
-}
-
-.status--ok {
-  background: var(--green-soft);
-  color: var(--green);
-}
-
-.status--warn {
-  background: var(--amber-soft);
-  color: var(--amber);
-}
-
-/* 版本不一致：后台还在跑旧代码。比 status--warn 多一圈边框，因为它更急 */
-.drift {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  margin-bottom: 12px;
-  border-radius: var(--r-md);
-  background: var(--amber-soft);
-  border: 1px solid var(--amber-border);
-  color: var(--amber);
-  font-size: 11.5px;
-  line-height: 1.5;
-}
-
-/* 弹窗窄，按钮不许被文字挤成两行 */
-.drift .link {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-.speed {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  margin: -4px 0 12px;
-  border-radius: var(--r-md);
-  background: var(--blue-soft);
-  border: 1px solid var(--blue-border);
-  font-size: 11.5px;
-  line-height: 1.5;
-}
-
-.speed__tag {
-  color: var(--blue);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.speed__text {
-  color: var(--text-mute);
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 11px;
 }
 
 .pagecheck {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 7px;
-  padding: 8px 10px;
-  border-radius: var(--r-md);
-  margin-bottom: 12px;
+  margin: 0;
   font-size: 11.5px;
   line-height: 1.5;
-  background: var(--bg-soft);
   color: var(--text-mute);
 }
 
@@ -296,6 +288,7 @@ body {
   flex: 0 0 auto;
   width: 7px;
   height: 7px;
+  margin-top: 5px;
   border-radius: 50%;
   background: var(--dot-idle);
 }
@@ -312,43 +305,327 @@ body {
   background: var(--dot-err);
 }
 
-.pagecheck--ok {
-  background: var(--green-soft);
-  color: var(--green);
-}
-
 .pagecheck--warn {
-  background: var(--amber-soft);
   color: var(--amber);
 }
 
 .pagecheck--err {
-  background: var(--red-soft);
   color: var(--red);
 }
 
-/* ------------------------------ 站点开关 / 翻译当前输入框 ------------------------------ */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 
-.siterow {
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  background: var(--bg-soft);
+  color: var(--text-mute);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.chip__dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot-idle);
+}
+
+.chip--ok {
+  color: var(--green);
+}
+
+.chip--ok .chip__dot {
+  background: var(--dot-ok);
+}
+
+.chip--warn {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.chip--warn .chip__dot {
+  background: var(--dot-warn);
+}
+
+/* 「免费引擎已就绪」不是故障，只是一句说明 —— 不给它整块绿底 */
+.chip--note {
+  color: var(--text-mute);
+}
+
+.chip--speed {
+  color: var(--text-mute);
+}
+
+.speed__tag {
+  color: var(--text-faint);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.speed__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link {
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 11px;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 版本不一致：后台还在跑旧代码。这是真异常，值得占一整条，但仍然要克制 */
+.drift {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 11px;
+  padding: 7px 10px;
+  border-radius: var(--r-md);
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  color: var(--amber);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.drift__icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.drift__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.drift .link {
+  flex: 0 0 auto;
+}
+
+/* ------------------------------- 翻译主区 ------------------------------- */
+/* 弹窗只有一个使命：翻译。所以这块最大、最显眼，其他都是配角。 */
+
+.quick {
+  margin-bottom: 11px;
+  padding: 10px 11px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* 当前页面无法注入时，把这个框高亮出来 */
+.quick--focus {
+  border-color: var(--blue-border);
+  box-shadow: var(--shadow-card), 0 0 0 3px var(--focus-ring);
+}
+
+.quick__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.quick__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.quick__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.quick__langlabel {
+  font-size: 11px;
+  color: var(--text-faint);
+  flex: 0 0 auto;
+}
+
+.quick__langselect {
+  max-width: 138px;
+  min-height: 24px;
+  padding: 2px 4px 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.quick__langselect:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-soft);
+}
+
+.quick__langselect:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.quick__input {
+  width: 100%;
+  min-height: 62px;
+  max-height: 150px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.quick__input::placeholder {
+  color: var(--text-faint);
+}
+
+.quick__input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.quick__foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.quick__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.quick__kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-soft);
+  color: var(--text-faint);
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.quick__plus {
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.quick__status {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--text-faint);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick__status--ok {
+  color: var(--green);
+}
+
+.quick__status--err {
+  color: var(--red);
+}
+
+.quick__result {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--hairline);
+}
+
+.quick__output {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: var(--r-sm);
+  background: var(--blue-soft);
+  border: 1px solid var(--blue-border);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 150px;
+  overflow-y: auto;
+  user-select: text;
+}
+
+/* ------------------------------- 页面操作区 ------------------------------- */
+
+.card {
+  margin-bottom: 10px;
+  padding: 9px 11px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.site__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 10px;
-  margin-bottom: 8px;
-  border-radius: var(--r-md);
-  background: var(--bg-soft);
 }
 
-.siterow__text {
+.site__text {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
-.siterow__host {
-  font-size: 12.5px;
+.site__host {
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
   overflow: hidden;
@@ -356,25 +633,37 @@ body {
   white-space: nowrap;
 }
 
-.siterow__sub {
+.site__sub {
   font-size: 11px;
   color: var(--text-faint);
 }
 
-.focusbox {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+.site__divider {
+  height: 1px;
+  margin: 9px -11px;
+  background: var(--hairline);
 }
 
-.btn--wide {
-  flex: 0 0 auto;
-  width: 100%;
+.btn__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  margin-right: 6px;
+  border-radius: 5px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 10.5px;
+  font-weight: 700;
+  vertical-align: -2px;
 }
 
 .focusbox__status {
+  margin: 7px 0 0;
+  min-height: 0;
   font-size: 11px;
+  line-height: 1.5;
   color: var(--text-faint);
 }
 
@@ -386,206 +675,125 @@ body {
   color: var(--red);
 }
 
-.field {
-  margin-bottom: 12px;
-}
-
-.field__label {
-  display: block;
-  font-size: 11px;
-  color: var(--text-mute);
-  margin-bottom: 5px;
-}
-
-.field__control {
-  width: 100%;
-  min-height: 34px;
-  padding: 7px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 13px;
-}
-
-.field__control:focus {
-  outline: none;
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px var(--focus-ring);
-}
-
-/* ------------------------------ 快捷翻译 ------------------------------ */
-
-.quick {
-  margin-bottom: 12px;
-  padding: 9px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-/* 当前页面无法注入时，把这个框高亮出来 */
-.quick--focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px var(--focus-ring);
-}
-
-.quick__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.quick__title {
-  font-size: 11px;
-  color: var(--text-mute);
-}
-
-.quick__kbd {
-  font-size: 10px;
-  color: var(--text-faint);
-  padding: 1px 5px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--bg-soft);
-}
-
-.quick__input,
-.quick__output {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 12.5px;
-  line-height: 1.55;
-  resize: vertical;
-}
-
-.quick__input {
-  min-height: 46px;
-  max-height: 140px;
-}
-
-.quick__input:focus {
-  outline: none;
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px var(--focus-ring);
-}
-
-.quick__output {
-  margin-top: 8px;
-  background: var(--blue-soft);
-  border-color: var(--blue-border);
-  white-space: pre-wrap;
-  word-break: break-word;
-  max-height: 160px;
-  overflow-y: auto;
-  user-select: text;
-}
-
-.quick__actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 7px;
-}
-
-.quick__actions .btn {
-  flex: 0 0 auto;
-  min-height: 30px;
-  padding: 5px 12px;
-  font-size: 12.5px;
-}
-
-.quick__status {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--text-faint);
-  text-align: right;
-}
-
-.quick__status--ok {
-  color: var(--green);
-}
-
-.quick__status--err {
-  color: var(--red);
-}
+/* --------------------------------- 提示 --------------------------------- */
+/* 页脚注释，不再是又一整块底色 —— 之前它和上面的横幅叠在一起，噪音太大 */
 
 .hint {
-  margin: 0 0 14px;
-  padding: 9px 10px;
-  background: var(--bg-soft);
-  border-radius: var(--r-md);
-  font-size: 11.5px;
-  color: var(--text-mute);
-  line-height: 1.55;
+  margin: 0 0 10px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-faint);
 }
 
 .hint b {
-  font-weight: 500;
-  color: var(--text);
+  font-weight: 600;
+  color: var(--text-mute);
 }
+
+/* --------------------------------- 底部 --------------------------------- */
+/* 页脚是「可选增强」的入口：加分隔线把它和主区分开，
+   否则那行文字会像上一条说明漏了半句。 */
 
 .foot {
   display: flex;
   gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
 }
+
+/* --------------------------------- 按钮 --------------------------------- */
 
 .btn {
   flex: 1;
-  min-height: 34px;
-  padding: 8px 12px;
+  min-height: 32px;
+  padding: 7px 12px;
   border: 1px solid transparent;
   border-radius: var(--r-sm);
   background: var(--btn-bg);
   color: var(--text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease,
+    transform 0.15s ease, color 0.15s ease;
 }
 
 .btn:hover {
   background: var(--btn-bg-hover);
 }
 
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .btn--primary {
+  flex: 0 0 auto;
+  min-width: 76px;
   background: var(--accent-grad);
   border-color: transparent;
   color: var(--on-accent);
-  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.3),
-    0 8px 18px -10px rgba(37, 99, 235, 0.55);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(59, 91, 219, 0.3), 0 8px 18px -10px rgba(59, 91, 219, 0.5);
 }
 
 .btn--primary:hover {
   background: var(--accent-grad);
-  filter: brightness(1.05);
+  filter: brightness(1.06);
 }
 
-.btn--sm {
-  min-height: 30px;
-  padding: 5px 12px;
-  font-size: 12.5px;
+/* 描边按钮：次要动作，但不该看起来像禁用状态 */
+.btn--ghost {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text-mute);
 }
 
-.link {
-  border: none;
-  background: none;
-  padding: 0;
-  font-family: inherit;
+.btn--ghost:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+/* 纯文字按钮：最轻的一档，放在页脚 */
+.btn--quiet {
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 11.5px;
+  min-height: 28px;
+}
+
+.btn--quiet:hover {
+  background: var(--bg-soft);
+  color: var(--text-mute);
+}
+
+/* 页脚入口用描边款：比纯文字重一点（它是个真入口），
+   又不至于抢走主按钮的位置 */
+.btn--link {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-mute);
   font-size: 12px;
-  color: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+  text-align: center;
+}
+
+.btn--link:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.btn--wide {
+  flex: 1 1 auto;
+  width: 100%;
+  text-align: left;
+}
+
+.btn--mini {
+  flex: 0 0 auto;
+  min-height: 26px;
+  padding: 4px 9px;
+  font-size: 11px;
 }
 
 /* ============================================================================
@@ -596,23 +804,14 @@ body {
 .btn:focus-visible,
 .field__control:focus-visible,
 .quick__input:focus-visible,
-.quick__output:focus-visible,
+.quick__langselect:focus-visible,
 .link:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
-.btn {
-  transition: background-color 0.15s ease, border-color 0.15s ease,
-    box-shadow 0.15s ease, transform 0.15s ease, color 0.15s ease;
-}
-
 .btn:active:not(:disabled) {
   transform: translateY(0.5px);
-}
-
-.quick--focus {
-  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -14,85 +14,109 @@
         <p class="brand__sub" id="statusText">读取中…</p>
       </div>
     </div>
-    <label class="switch" title="启用 / 停用">
-      <input type="checkbox" id="enabled" />
-      <span class="switch__track"></span>
-    </label>
+    <div class="head__right">
+      <button class="iconbtn" id="openOptions" type="button" title="设置" aria-label="打开设置">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.63.68 1.09 1.32 1.09H21a2 2 0 1 1 0 4h-.09c-.64 0-1.18.46-1.32 1.09z" />
+        </svg>
+      </button>
+      <label class="switch" title="启用 / 停用">
+        <input type="checkbox" id="enabled" aria-label="启用顺手翻译" />
+        <span class="switch__track"></span>
+      </label>
+    </div>
   </header>
 
-  <div class="status" id="keyStatus" hidden>
-    <span class="status__text" id="keyStatusText"></span>
-    <button class="link" id="keyStatusAction" hidden></button>
+  <!-- 状态区：以前这里堆了三条整幅色块横幅，把真正要操作的控件压到了屏幕外。
+       现在压成「一行页面状态 + 一行小徽章」，异常（版本漂移）才单独占一整条。 -->
+  <div class="statusbar">
+    <p class="pagecheck" id="pageCheck">
+      <span class="pagecheck__dot" id="pageDot"></span>
+      <span class="pagecheck__text" id="pageText">正在检查当前页面…</span>
+    </p>
+    <div class="chips">
+      <span class="chip" id="keyStatus" hidden>
+        <span class="chip__dot"></span>
+        <span class="status__text" id="keyStatusText"></span>
+        <button class="link" id="keyStatusAction" type="button" hidden></button>
+      </span>
+      <span class="chip chip--speed" id="speedRow" hidden>
+        <span class="speed__tag">⚡ 智能模式</span>
+        <span class="speed__text" id="speedText"></span>
+      </span>
+    </div>
   </div>
 
   <!-- 后台仍在跑旧版本时才会出现：说明改了代码没在扩展管理页点刷新 -->
   <div class="drift" id="driftWarn" hidden>
+    <span class="drift__icon" aria-hidden="true">!</span>
     <span class="drift__text" id="driftText"></span>
     <button class="link" id="driftAction" type="button">去刷新</button>
   </div>
 
-  <div class="speed" id="speedRow" hidden>
-    <span class="speed__tag">⚡ 智能模式</span>
-    <span class="speed__text" id="speedText"></span>
-  </div>
-
-  <div class="pagecheck" id="pageCheck">
-    <span class="pagecheck__dot" id="pageDot"></span>
-    <span class="pagecheck__text" id="pageText">正在检查当前页面…</span>
-  </div>
-
-  <!-- 当前站点开关：插件装在所有网站上，总得给用户一个「这个站别烦我」的出口 -->
-  <div class="siterow">
-    <span class="siterow__text">
-      <span class="siterow__host" id="siteHost">当前站点</span>
-      <span class="siterow__sub">在此网站启用翻译</span>
-    </span>
-    <label class="switch switch--sm" title="在此网站启用 / 停用">
-      <input type="checkbox" id="siteEnabled" />
-      <span class="switch__track"></span>
-    </label>
-  </div>
-
-  <!-- 兜底入口：页面里没弹出悬浮按钮时（比如编辑器在 closed shadow root 里）也能用 -->
-  <div class="focusbox">
-    <button class="btn btn--sm btn--wide" id="translateFocused" type="button">
-      翻译当前输入框
-    </button>
-    <span class="focusbox__status" id="focusStatus"></span>
-  </div>
-
-  <section class="field">
-    <label class="field__label" for="lang">目标语言</label>
-    <select class="field__control" id="lang"></select>
-  </section>
-
+  <!-- 翻译主区：弹窗只服务一件事 —— 把中文变成英文，所以它必须最大、最显眼 -->
   <section class="quick" id="quickBox">
     <div class="quick__head">
       <span class="quick__title">快捷翻译</span>
-      <span class="quick__kbd">Ctrl + Enter</span>
+      <label class="quick__lang">
+        <span class="quick__langlabel">译成</span>
+        <select class="quick__langselect" id="lang" aria-label="目标语言"></select>
+      </label>
     </div>
+
     <textarea
       class="quick__input"
       id="quickInput"
-      rows="2"
+      rows="3"
       spellcheck="false"
       placeholder="在这里输入或粘贴内容…"
     ></textarea>
-    <div class="quick__actions">
-      <button class="btn btn--primary btn--sm" id="quickGo" type="button">翻译</button>
-      <button class="btn btn--sm" id="quickCopy" type="button" hidden>复制译文</button>
+
+    <div class="quick__foot">
+      <span class="quick__meta">
+        <kbd class="quick__kbd">Ctrl</kbd><span class="quick__plus">+</span><kbd class="quick__kbd">Enter</kbd>
+      </span>
       <span class="quick__status" id="quickStatus"></span>
+      <button class="btn btn--primary" id="quickGo" type="button">翻译</button>
     </div>
-    <div class="quick__output" id="quickOutput" hidden></div>
+
+    <div class="quick__result" id="quickResult" hidden>
+      <div class="quick__output" id="quickOutput"></div>
+      <button class="btn btn--mini btn--ghost" id="quickCopy" type="button" hidden>复制译文</button>
+    </div>
+  </section>
+
+  <!-- 页面操作区：只在真正的网页里出现。新标签页 / 扩展页里内容脚本进不去，
+       摆一个点了也没用的开关和按钮，只会让用户以为插件坏了。 -->
+  <section class="card" id="siteCard" hidden>
+    <div class="site__row">
+      <div class="site__text">
+        <span class="site__host" id="siteHost">当前网站</span>
+        <span class="site__sub" id="siteSub">在此网站启用翻译</span>
+      </div>
+      <label class="switch switch--sm" title="在此网站启用 / 停用">
+        <input type="checkbox" id="siteEnabled" aria-label="在此网站启用翻译" />
+        <span class="switch__track"></span>
+      </label>
+    </div>
+    <div class="site__divider" id="focusDivider"></div>
+    <div class="focusblock" id="focusBlock">
+      <button class="btn btn--wide btn--ghost" id="translateFocused" type="button">
+        <span class="btn__badge" aria-hidden="true">译</span>
+        翻译当前输入框
+      </button>
+      <p class="focusbox__status" id="focusStatus"></p>
+    </div>
   </section>
 
   <p class="hint" id="hint">
-    在任意输入框输入中文，<b>连敲 3 次空格</b>即可翻译并替换；也可以点输入框里的<b>「译」</b>按钮。
+    在任意输入框连敲 <b>3 次空格</b>，或点输入框里的<b>「译」</b>按钮。
   </p>
 
-  <footer class="foot">
-    <button class="btn" id="openOptions">打开设置</button>
-    <button class="btn btn--primary" id="getKey">添加 AI 服务商</button>
+  <footer class="foot" id="foot">
+    <button class="btn btn--link" id="getKey" type="button">添加 AI 服务商</button>
   </footer>
 
   <script type="module" src="popup.js"></script>

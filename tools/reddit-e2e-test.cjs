@@ -293,6 +293,42 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   check('弹窗消息把真实译文写进了输入框', hasEnglish(focusValue), '实际值: ' + JSON.stringify(focusValue));
   log('    译文:', JSON.stringify(focusValue));
 
+  /* ---------- 用例 4：弹窗「快捷翻译」在没有任何 AI 服务商时也要能用 ---------- */
+  log('=== 用例4：弹窗快捷翻译 · 零配置（只走免费通道）· 真实翻译 ===');
+  // 这条守的是一个真 bug：弹窗顶部写着「免费引擎已就绪」，
+  // 但它自己的翻译按钮以前只认 AI 服务商 —— 新用户一个 Key 都没配时直接报 401。
+  await sw.evaluate(async () => {
+    await chrome.storage.local.set({ providers: [], providerStats: {} });
+  });
+
+  // 从真正的弹窗页面点按钮，走的就是用户那条路（扩展页 → 后台）
+  const popupPage = await ctx.newPage();
+  await popupPage.goto(`chrome-extension://${extId}/popup/popup.html`, { waitUntil: 'load' });
+  await popupPage.waitForTimeout(1500);
+  // 句子必须是用例 1/2/3 没翻过的 —— 否则命中缓存，
+  // 看着有译文，其实根本没走到免费通道
+  await popupPage.fill('#quickInput', '周末去哪里玩比较好');
+  await popupPage.click('#quickGo');
+  await popupPage.waitForTimeout(8000);
+
+  const quickState = await popupPage.evaluate(() => ({
+    out: document.getElementById('quickOutput')?.textContent.trim() || '',
+    status: document.getElementById('quickStatus')?.textContent.trim() || ''
+  }));
+
+  check(
+    '零配置时弹窗快捷翻译也能出译文',
+    hasEnglish(quickState.out),
+    '译文: ' + JSON.stringify(quickState.out) + ' 状态: ' + quickState.status
+  );
+  check(
+    '译文不是缓存命中（得真的走到免费通道）',
+    !/缓存命中/.test(quickState.status),
+    '状态: ' + quickState.status
+  );
+  log('    译文:', JSON.stringify(quickState.out), '| 状态:', quickState.status);
+  await popupPage.close();
+
   const shot = path.join(os.tmpdir(), 'shunshou-reddit-e2e.png');
   await page.screenshot({ path: shot });
   log('截图:', shot);

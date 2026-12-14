@@ -169,11 +169,21 @@ async function handleTranslate(msg) {
     }
   }
 
-  // 2) 智能排序：永远把实测最快的服务商排到最前（用户不需要选择）
+  // 2) 免费通道优先。
+  //    以前这里直接跳到 AI 服务商，于是「一个 Key 都没配」的新用户
+  //    在弹窗里点翻译只会看到 401 —— 明明弹窗顶部写着「免费引擎已就绪」。
+  //    页面内的触发链路是「离线 → 免费 → AI」，这里对齐成一样的顺序。
+  //    skipFree：调用方自己已经试过免费通道时就别重复请求（内容脚本会传）。
+  if (!msg.skipFree && (settings.engines || {}).google !== false) {
+    const free = await handleFreeTranslate({ text });
+    if (free && free.ok) return free;
+  }
+
+  // 3) 智能排序：永远把实测最快的服务商排到最前（用户不需要选择）
   const stats = await loadStats();
   const ordered = orderBySpeed(settings.providers, stats);
 
-  // 3) 依次尝试，失败自动切下一家
+  // 4) 依次尝试，失败自动切下一家
   const result = await translateWithFailover({
     text,
     providers: ordered,
@@ -182,11 +192,11 @@ async function handleTranslate(msg) {
     deadlineMs: settings.deadlineMs
   });
 
-  // 4) 记录每一家的实际表现，供下次排序使用
+  // 5) 记录每一家的实际表现，供下次排序使用
   await applyAttempts(result.attempts);
   await flushStats();
 
-  // 5) 成功就写入缓存
+  // 6) 成功就写入缓存
   if (result.ok && settings.cacheEnabled) {
     await setCached(cacheKey, settings.targetLang, settings.tone, result.text);
   }

@@ -418,9 +418,11 @@
   width: 26px;
   height: 26px;
   border-radius: 7px;
-  border: 1px solid rgba(15, 23, 42, .16);
+  /* 颜色跟着 logo 走（#3b5bdb）—— 之前用的是旧版青绿，
+     换成新 logo 之后这个按钮就成了界面上唯一没跟上的地方 */
+  border: 1px solid rgba(59, 91, 219, .22);
   background: #ffffff;
-  color: #0f766e;
+  color: #3b5bdb;
   font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   cursor: pointer;
   user-select: none;
@@ -428,20 +430,20 @@
   box-shadow: 0 2px 8px rgba(15, 23, 42, .18);
   opacity: 0;
   transform: translateY(-2px);
-  transition: opacity .12s ease, transform .12s ease, background .12s ease;
+  transition: opacity .12s ease, transform .12s ease, background .12s ease, border-color .12s ease;
 }
 .sst-fab--on { opacity: 1; transform: none; }
-.sst-fab:hover { background: #f0fdfa; }
+.sst-fab:hover { background: #eef1fe; border-color: rgba(59, 91, 219, .38); }
 .sst-fab:active { transform: scale(.94); }
 .sst-fab--busy { color: #b45309; border-color: rgba(180, 83, 9, .35); }
 @media (prefers-color-scheme: dark) {
   .sst-fab {
-    background: #1f2937;
-    color: #5eead4;
-    border-color: rgba(255, 255, 255, .18);
+    background: #1b2230;
+    color: #93b0ff;
+    border-color: rgba(255, 255, 255, .16);
     box-shadow: 0 2px 10px rgba(0, 0, 0, .5);
   }
-  .sst-fab:hover { background: #273549; }
+  .sst-fab:hover { background: #232c3d; border-color: rgba(147, 176, 255, .34); }
 }
 @media (prefers-reduced-motion: reduce) {
   .sst-fab { transition: none; transform: none; }
@@ -746,9 +748,10 @@
     }
 
     // ③ 免费引擎都没成 → 走 AI 服务商故障转移（原有逻辑）
+    // skipFree：免费通道上面已经试过了，别让后台再试一遍
     if (!resp) {
       try {
-        resp = await chrome.runtime.sendMessage({ type: 'translate', text: source });
+        resp = await chrome.runtime.sendMessage({ type: 'translate', text: source, skipFree: true });
       } catch (_) {
         resp = { ok: false, error: '与插件后台通信失败，刷新页面后重试' };
       }

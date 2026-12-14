@@ -170,11 +170,28 @@
         </label>
       </div>
 
-      <label class="field__label" for="blacklist">黑名单域名（每行一个，命中后该站点不启用翻译）</label>
-      <textarea class="field__control" id="blacklist" rows="3" spellcheck="false" placeholder="mail.google.com&#10;docs.google.com"></textarea>
-
-      <label class="field__label" for="siteWhitelist">白名单域名（每行一个，留空 = 所有网站都启用；填了就只在这些站点生效）</label>
-      <textarea class="field__control" id="siteWhitelist" rows="3" spellcheck="false" placeholder="reddit.com&#10;twitter.com"></textarea>
+      <!-- 站点范围单独分组：黑名单/白名单是两张独立的表。
+           之前它们直接跟在「悬浮翻译按钮」的说明文字后面，
+           标签用的是同一种灰度，读起来像同一句话的延续 ——
+           用户根本看不出上面那个框是干什么的。 -->
+      <div class="subgroup">
+        <div class="subgroup__head">
+          <span class="subgroup__title">站点范围</span>
+          <span class="subgroup__desc">控制插件在哪些网站生效</span>
+        </div>
+        <div class="subgroup__body">
+          <div>
+            <label class="field__label field__label--strong" for="blacklist">黑名单域名</label>
+            <p class="field__hint">每行一个，命中后该站点不启用翻译</p>
+            <textarea class="field__control" id="blacklist" rows="3" spellcheck="false" placeholder="mail.google.com&#10;docs.google.com"></textarea>
+          </div>
+          <div>
+            <label class="field__label field__label--strong" for="siteWhitelist">白名单域名</label>
+            <p class="field__hint">每行一个，留空 = 所有网站都启用；填了就只在这些站点生效</p>
+            <textarea class="field__control" id="siteWhitelist" rows="3" spellcheck="false" placeholder="reddit.com&#10;twitter.com"></textarea>
+          </div>
+        </div>
+      </div>
     </section>
 
     <footer class="page__foot">
